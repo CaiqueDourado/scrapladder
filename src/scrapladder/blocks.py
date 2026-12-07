@@ -10,8 +10,11 @@ decisions:
 - **challenge**: the site asks the client to prove it is a browser (Cloudflare "Just a moment",
   DataDome, PerimeterX, a CAPTCHA). A heavier rung (a real browser) may get the page: go on.
 
-Rate limits (HTTP 429) are reported as their own kind, ``rate_limited``: the ladder stops and
-waits, it does not try to get around them.
+Rate limits (HTTP 429) are reported as their own kind, ``rate_limited``: a 429 from a
+plain-HTTP rung escalates to the next browser rung, if one is left; a 429 from a browser
+rung, or with no browser rung left, stops the ladder, which cools the domain down for
+the ``Retry-After`` and lets the caller come back later. The ladder never escalates a
+429 to a paid rung.
 """
 
 from __future__ import annotations

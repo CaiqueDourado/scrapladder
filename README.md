@@ -147,7 +147,7 @@ flowchart TD
   O --> M["next rung"]
   M --> A{"answer"}
   A -- "404 / 410" --> NF["not_found"]
-  A -- "429" --> RL["rate_limited<br/>cool down the domain"]
+  A -- "429" --> RL["rate_limited<br/>browser rung next, else cool down the domain"]
   A -- "terminal block<br/>Akamai, WAF 403" --> TB["terminal_block<br/>same IP for every rung: stop"]
   A -- "challenge<br/>Cloudflare, DataDome, CAPTCHA" --> C["count a block for this rung<br/>3 → skip it on this domain"]
   A -- "page too short, text missing,<br/>timeout" --> M
@@ -173,7 +173,7 @@ flowchart TD
 |---|---|---|
 | `terminal` | Akamai "Access Denied … edgesuite.net", short "403 Forbidden" page, Imperva incident, Sucuri | stop: every rung leaves from the same IP |
 | `challenge` | Cloudflare (`cf-mitigated`, "Just a moment…"), DataDome, PerimeterX, AWS WAF, reCAPTCHA/hCaptcha, "não é um robô" | count a block for this rung, try the next |
-| `rate_limited` | HTTP 429, "too many requests" | stop, respect `Retry-After` |
+| `rate_limited` | HTTP 429, "too many requests" | try a browser rung if one is left, else stop and respect `Retry-After` |
 
 Only the first 8,000 characters are read. A real page that says "too many requests" somewhere in its scripts is not a block page.
 
@@ -185,7 +185,7 @@ Only the first 8,000 characters are read. A real page that says "too many reques
 
 **Politeness.**
 - `min_interval` (default 4 s) between requests to the same domain.
-- A 429 stops the ladder and cools the domain down for its `Retry-After`. If the wait is longer than `max_wait`, `fetch` returns `rate_limited` with `retry_after` instead of sleeping.
+- A 429 from a plain-HTTP rung escalates to a browser rung, if one is left; a 429 from a browser rung (or with no browser rung left) stops the ladder and cools the domain down for its `Retry-After`. A 429 never escalates to a paid rung. If the wait is longer than `max_wait`, `fetch` returns `rate_limited` with `retry_after` instead of sleeping.
 - robots.txt is read by default (`respect_robots=False` to turn it off).
 
 **Memory.** A readable JSON file holds the winners and block counters per domain and the statistics per method. It is written atomically. The older format `{"domain": ["method", ...]}` is read too.

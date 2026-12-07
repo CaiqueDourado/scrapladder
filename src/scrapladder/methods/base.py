@@ -28,14 +28,17 @@ class Method:
     """One rung of the ladder.
 
     Subclasses set ``name``, ``default_priority`` (0..1, higher is tried first), ``paid``
-    (a paid scraping API: always after the free rungs unless it already won on the domain)
-    and implement :meth:`fetch`. ``fetch`` returns a :class:`Response` for any HTTP answer,
-    including 403 and 404, and raises for network errors and timeouts.
+    (a paid scraping API: always after the free rungs unless it already won on the domain),
+    ``is_browser`` (a real browser rung: the ladder escalates a 429 to it, see
+    :class:`scrapladder.ladder.Ladder`) and implement :meth:`fetch`. ``fetch`` returns a
+    :class:`Response` for any HTTP answer, including 403 and 404, and raises for network
+    errors and timeouts.
     """
 
     name = "method"
     default_priority = 0.5
     paid = False
+    is_browser = False
 
     def __init__(self, *, timeout: float = 30.0, headers: Mapping[str, str] | None = None) -> None:
         self.timeout = timeout

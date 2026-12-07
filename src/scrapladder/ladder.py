@@ -46,6 +46,7 @@ class Result:
     attempts: list[Attempt] = field(default_factory=list)
     block: blocks.Block | None = None
     retry_after: float = 0.0
+    headers: dict = field(default_factory=dict)  # response headers of the terminal answer, if any
 
     @property
     def ok(self) -> bool:
@@ -127,9 +128,14 @@ class Ladder:
 
         result = Result(url, FAILED)
         challenged = False
-        for method in self.order(domain):
+        ordered = self.order(domain)
+        last_resp = None
+        i = 0
+        while i < len(ordered):
+            method = ordered[i]
             attempt, html, resp, block = self._try(method, url, must_contain, accept)
             result.attempts.append(attempt)
+            last_resp = resp
             self.log(f"{domain} {method.name}: {attempt.outcome} {attempt.reason}".rstrip())
 
             if attempt.outcome == OK:
@@ -137,18 +143,33 @@ class Ladder:
                 self.memory.save()
                 result.outcome, result.html, result.method = OK, html, method.name
                 result.status, result.final_url = resp.status, resp.url or url
+                result.headers = dict(resp.headers) if resp else {}
                 return result
             if attempt.outcome == NOT_FOUND:
                 result.outcome, result.method, result.status = NOT_FOUND, method.name, resp.status
+                result.headers = dict(resp.headers) if resp else {}
                 return result
             if attempt.outcome == RATE_LIMITED:
+                # A 429 from a plain-HTTP rung escalates to the next browser rung, if one
+                # is left: a browser may pass where plain HTTP was rate-limited. A 429
+                # from a browser rung (or with no browser rung left) stops here, as
+                # before: cool the domain down and let the caller come back later.
+                # Paid rungs are never escalated to.
+                if not getattr(method, "is_browser", False):
+                    nxt = next((j for j in range(i + 1, len(ordered))
+                                if getattr(ordered[j], "is_browser", False) and not ordered[j].paid), None)
+                    if nxt is not None:
+                        i = nxt
+                        continue
                 seconds = blocks.retry_after_seconds(resp.headers if resp else None)
                 self.throttle.cool_down(domain, seconds)
                 result.outcome, result.block, result.retry_after = RATE_LIMITED, block, seconds
+                result.headers = dict(resp.headers) if resp else {}
                 return result
             if attempt.outcome == TERMINAL:
                 # Network/CDN-level block: every rung leaves from the same IP. Stop here.
                 result.outcome, result.block, result.method = TERMINAL, block, method.name
+                result.headers = dict(resp.headers) if resp else {}
                 return result
             if attempt.outcome == CHALLENGED:
                 challenged = True
@@ -156,7 +177,10 @@ class Ladder:
                 self.memory.record_block(domain, method.name)
             else:
                 self.memory.record_failure(method.name)
+            i += 1
 
+        if last_resp is not None:
+            result.headers = dict(last_resp.headers) if last_resp.headers else {}
         if challenged:
             result.outcome = BLOCKED
         return result

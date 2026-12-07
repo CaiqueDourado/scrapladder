@@ -17,6 +17,7 @@ from .base import Method, Response, require
 class Playwright(Method):
     name = "playwright"
     default_priority = 0.4
+    is_browser = True
 
     def __init__(self, *, headless: bool = True, wait_ms: int = 3000, launch_args: list[str] | None = None, **kw):
         super().__init__(**kw)
@@ -60,6 +61,7 @@ class Camoufox(Method):
 
     name = "camoufox"
     default_priority = 0.3
+    is_browser = True
 
     def __init__(self, *, headless: bool = True, wait_ms: int = 3000, options: dict | None = None, **kw):
         super().__init__(**kw)
@@ -102,6 +104,7 @@ class Scrapling(Method):
 
     name = "scrapling"
     default_priority = 0.3
+    is_browser = True
 
     def __init__(self, *, headless: bool = True, fetch_options: dict | None = None, **kw):
         super().__init__(**kw)

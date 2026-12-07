@@ -147,7 +147,7 @@ flowchart TD
   O --> M["próximo degrau"]
   M --> A{"resposta"}
   A -- "404 / 410" --> NF["not_found"]
-  A -- "429" --> RL["rate_limited<br/>esfria o domínio"]
+  A -- "429" --> RL["rate_limited<br/>degrau de navegador, senão esfria o domínio"]
   A -- "bloqueio terminal<br/>Akamai, 403 de WAF" --> TB["terminal_block<br/>mesmo IP em todo degrau: para"]
   A -- "desafio<br/>Cloudflare, DataDome, CAPTCHA" --> C["conta um bloqueio para o degrau<br/>3 → pula no domínio"]
   A -- "página curta, texto ausente,<br/>timeout" --> M
@@ -173,7 +173,7 @@ flowchart TD
 |---|---|---|
 | `terminal` | Akamai "Access Denied … edgesuite.net", página curta "403 Forbidden", incidente Imperva, Sucuri | para: todo degrau sai do mesmo IP |
 | `challenge` | Cloudflare (`cf-mitigated`, "Just a moment…"), DataDome, PerimeterX, AWS WAF, reCAPTCHA/hCaptcha, "não é um robô" | conta um bloqueio para o degrau e tenta o próximo |
-| `rate_limited` | HTTP 429, "too many requests" | para e respeita o `Retry-After` |
+| `rate_limited` | HTTP 429, "too many requests" | tenta um degrau de navegador, se houver; senão para e respeita o `Retry-After` |
 
 Só os primeiros 8.000 caracteres são lidos. Uma página de verdade que tem "too many requests" em algum script não é página de bloqueio.
 
@@ -185,7 +185,7 @@ Só os primeiros 8.000 caracteres são lidos. Uma página de verdade que tem "to
 
 **Educação.**
 - `min_interval` (padrão: 4 s) entre requisições ao mesmo domínio.
-- Um 429 para a escada e esfria o domínio pelo tempo do `Retry-After`. Se a espera passar de `max_wait`, o `fetch` devolve `rate_limited` com `retry_after` em vez de dormir.
+- Um 429 de um degrau HTTP comum escala para um degrau de navegador, se houver; um 429 de um degrau de navegador (ou sem degrau de navegador restante) para a escada e esfria o domínio pelo tempo do `Retry-After`. Um 429 nunca escala para um degrau pago. Se a espera passar de `max_wait`, o `fetch` devolve `rate_limited` com `retry_after` em vez de dormir.
 - O robots.txt é lido por padrão (`respect_robots=False` desliga).
 
 **Memória.** Um JSON legível guarda os vencedores e os contadores de bloqueio de cada domínio e as estatísticas de cada método. É gravado de forma atômica. O formato antigo, `{"domínio": ["método", ...]}`, também é lido.
