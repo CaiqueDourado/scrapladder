@@ -13,7 +13,7 @@ Fetches a web page by climbing a ladder of methods, from the cheapest to the hea
 1. plain HTTP (`requests`, `httpx`);
 2. HTTP with a real browser's TLS fingerprint (`curl_cffi`);
 3. headless browsers (Playwright, Camoufox, Scrapling);
-4. paid scraping APIs (ScraperAPI, ScrapingBee, ScrapingDog, Scrape.do) as the last resort.
+4. Cloudflare Browser Run, a headless Chrome on Cloudflare's network billed by browser time, then paid scraping APIs (ScraperAPI, ScrapingBee, ScrapingDog, Scrape.do) as the last resort.
 
 The next URL on the same site starts at the rung that worked last time. A rung that got blocked three times there gets skipped.
 
@@ -163,6 +163,7 @@ flowchart TD
 | `playwright` | `playwright` | 0.4 | Chromium, runs JavaScript |
 | `scrapling` | `scrapling` | 0.3 | Scrapling's `StealthyFetcher` |
 | `camoufox` | `camoufox` | 0.3 | Firefox with an ordinary user's fingerprint |
+| `cloudflare` | `requests` + account id and API token | 0.35, paid | Cloudflare Browser Run: headless Chrome on their network, billed by browser time (US$ 0.09/hour after 10 included hours on Workers Paid), datacenter IP, no rotation |
 | `scrapedo`, `scrapingdog`, `scrapingbee`, `scraperapi` | `requests` + API key | 0.1, paid | their IPs and browsers, billed per request |
 
 **Order.** The domain's past winners go first. The free rungs follow, sorted by a priority learned across all domains (moving average of the last results, blended with the default above). Paid rungs come last unless one of them already won on that domain.

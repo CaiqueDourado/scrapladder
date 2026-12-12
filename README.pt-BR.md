@@ -163,6 +163,7 @@ flowchart TD
 | `playwright` | `playwright` | 0,4 | Chromium, roda JavaScript |
 | `scrapling` | `scrapling` | 0,3 | `StealthyFetcher` do Scrapling |
 | `camoufox` | `camoufox` | 0,3 | Firefox com impressão digital de usuário comum |
+| `cloudflare` | `requests` + account id e token da API | 0,35, pago | Cloudflare Browser Run: Chrome headless na rede deles, cobrado por tempo de navegador (US$ 0,09/hora depois de 10 horas incluídas no Workers Paid), IP de datacenter, sem rotação |
 | `scrapedo`, `scrapingdog`, `scrapingbee`, `scraperapi` | `requests` + chave da API | 0,1, pago | IPs e navegadores deles, cobrado por requisição |
 
 **Ordem.** Os vencedores do domínio vão primeiro. Depois vêm os degraus grátis, ordenados por uma prioridade aprendida em todos os domínios (média móvel dos últimos resultados, misturada com o padrão acima). Os pagos ficam por último, a menos que um deles já tenha vencido naquele domínio.

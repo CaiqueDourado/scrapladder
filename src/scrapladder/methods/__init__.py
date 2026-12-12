@@ -1,9 +1,10 @@
-from .apis import ScrapeDo, ScraperAPI, ScrapingBee, ScrapingDog
+from .apis import CloudflareBrowserRun, ScrapeDo, ScraperAPI, ScrapingBee, ScrapingDog
 from .base import DEFAULT_HEADERS, DEFAULT_UA, Method, MethodUnavailable, Response
 from .browser import Camoufox, Playwright, Scrapling
 from .http import CurlCffi, Httpx, Requests
 
-ALL = [CurlCffi, Httpx, Requests, Playwright, Scrapling, Camoufox, ScrapeDo, ScrapingDog, ScrapingBee, ScraperAPI]
+ALL = [CurlCffi, Httpx, Requests, Playwright, Scrapling, Camoufox, CloudflareBrowserRun,
+       ScrapeDo, ScrapingDog, ScrapingBee, ScraperAPI]
 
 
 def default_methods(**kw) -> list[Method]:
@@ -18,4 +19,4 @@ def default_methods(**kw) -> list[Method]:
 
 __all__ = ["Method", "MethodUnavailable", "Response", "DEFAULT_HEADERS", "DEFAULT_UA", "default_methods", "ALL",
            "Requests", "Httpx", "CurlCffi", "Playwright", "Scrapling", "Camoufox",
-           "ScraperAPI", "ScrapingBee", "ScrapingDog", "ScrapeDo"]
+           "ScraperAPI", "ScrapingBee", "ScrapingDog", "ScrapeDo", "CloudflareBrowserRun"]
